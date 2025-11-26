@@ -17,13 +17,82 @@
                 </h3> 
             </div>
         </div>
+        <br>
         <div class="row">
             <div class="col-md-12">
                 <h4>Update Car Data</h4>
-                <p>Silahkan diteruskan ... </p>
+                <form role="form" action="{{url_for('updatecarsave')}}" method="POST" id="updateForm">
+                    <div class="form-group">
+                        <label for="carId">
+                            Select Car to Update
+                        </label>
+                        <select class="form-control" id="carId" name="carId" onchange="fillForm()" required>
+                            <option value="">-- Select Car --</option>
+                            {% for data in rows %}
+                            <option value="{{data.id}}" 
+                                    data-name="{{data.carname}}" 
+                                    data-brand="{{data.carbrand}}" 
+                                    data-model="{{data.carmodel}}" 
+                                    data-price="{{data.carprice}}">
+                                {{data.carname}} (ID: {{data.id}})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="carName">
+                            Name 
+                        </label>
+                        <input type="text" class="form-control" id="carName" name="carName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="carBrand">
+                            Brand
+                        </label>
+                        <input type="text" class="form-control" id="carBrand" name="carBrand" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="carModel">
+                            Model
+                        </label>
+                        <input type="text" class="form-control" id="carModel" name="carModel" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="carPrice">
+                            Price
+                        </label>
+                        <input type="text" class="form-control" id="carPrice" name="carPrice" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Update
+                    </button>
+                </form>
             </div>
-            
         </div>
   </div>
+
+  <script>
+    function fillForm() {
+        var select = document.getElementById('carId');
+        var selectedOption = select.options[select.selectedIndex];
+        
+        if (selectedOption.value) {
+            document.getElementById('carName').value = selectedOption.getAttribute('data-name');
+            document.getElementById('carBrand').value = selectedOption.getAttribute('data-brand');
+            document.getElementById('carModel').value = selectedOption.getAttribute('data-model');
+            document.getElementById('carPrice').value = selectedOption.getAttribute('data-price');
+        } else {
+            document.getElementById('carName').value = '';
+            document.getElementById('carBrand').value = '';
+            document.getElementById('carModel').value = '';
+            document.getElementById('carPrice').value = '';
+        }
+    }
+  </script>
   </body>
 {% include 'footer.html' %}

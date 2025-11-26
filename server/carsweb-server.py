@@ -88,6 +88,42 @@ class CAR(Resource):
             })
         return jsonify(datas)
 
+    def put(self):
+        parserData = reqparse.RequestParser()
+        parserData.add_argument('id')
+        parserData.add_argument('carname')
+        parserData.add_argument('carbrand')
+        parserData.add_argument('carmodel')
+        parserData.add_argument('carprice')
+
+        parserAmbilData = parserData.parse_args()
+
+        fId = parserAmbilData.get('id')
+        fName = parserAmbilData.get('carname')
+        fBrand = parserAmbilData.get('carbrand')
+        fModel = parserAmbilData.get('carmodel')
+        fPrice = parserAmbilData.get('carprice')
+
+        car_update = TBCarsWeb.update(
+            carname = fName,
+            carbrand = fBrand,
+            carmodel = fModel,
+            carprice = fPrice
+        ).where(TBCarsWeb.id == fId)
+        car_update.execute()
+
+        rows = TBCarsWeb.select()    
+        datas=[]
+        for row in rows:
+            datas.append({
+                'id':row.id,
+                'carname':row.carname,
+                'carbrand':row.carbrand,
+                'carmodel':row.carmodel,
+                'carprice':row.carprice
+            })
+        return jsonify(datas)
+
     def delete(self):
         parserData = reqparse.RequestParser()
         parserData.add_argument('carname')
@@ -111,7 +147,61 @@ class CAR(Resource):
             })
         return jsonify(datas)
 
+@app.route('/search/<keyword>')
+def search_simple(keyword):
+    rows = TBCarsWeb.select().where(
+        (TBCarsWeb.carname.contains(keyword)) |
+        (TBCarsWeb.carbrand.contains(keyword)) |
+        (TBCarsWeb.carmodel.contains(keyword)) |
+        (TBCarsWeb.carprice.contains(keyword))
+    )
+    
+    datas = []
+    for row in rows:
+        datas.append({
+            'id': row.id,
+            'carname': row.carname,
+            'carbrand': row.carbrand,
+            'carmodel': row.carmodel,
+            'carprice': row.carprice
+        })
+    return jsonify(datas)
+
+class CARSEARCH(Resource):
+    def get(self):
+        parserData = reqparse.RequestParser()
+        parserData.add_argument('keyword', location='args')
+        
+        parserAmbilData = parserData.parse_args()
+        keyword = parserAmbilData.get('keyword')
+        
+        print(f"Search keyword received: {keyword}")
+        
+        if keyword:
+            rows = TBCarsWeb.select().where(
+                (TBCarsWeb.carname.contains(keyword)) |
+                (TBCarsWeb.carbrand.contains(keyword)) |
+                (TBCarsWeb.carmodel.contains(keyword)) |
+                (TBCarsWeb.carprice.contains(keyword))
+            )
+        else:
+            rows = TBCarsWeb.select()
+        
+        datas = []
+        for row in rows:
+            datas.append({
+                'id': row.id,
+                'carname': row.carname,
+                'carbrand': row.carbrand,
+                'carmodel': row.carmodel,
+                'carprice': row.carprice
+            })
+        
+        print(f"Search results count: {len(datas)}")
+        return jsonify(datas)
+
 api.add_resource(CAR, '/cars/', endpoint="cars/")
+api.add_resource(CARSEARCH, '/cars/search/', endpoint="cars/search/")
 
 if __name__ == '__main__':
     create_tables()
